@@ -21,7 +21,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testDir: './tests',
+      testIgnore: ['**/provider/**', '**/auth/**'],
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'provider-login',
+      testDir: './tests/auth',
+      testMatch: /provider\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'provider',
+      testDir: './tests/provider',
+      dependencies: ['provider-login'],
+      retries: 0,
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: '.auth/provider.json',
+      },
     },
   ],
 });

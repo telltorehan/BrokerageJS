@@ -8,6 +8,7 @@
     "test:headed": "playwright test --headed",
     "test:submit": "playwright test -g \"end to end\"",
     "test:safe": "playwright test -g \"without submitting\"",
+    "test:provider": "playwright test --project=provider",
     "report": "playwright show-report"
   },
   "devDependencies": {
