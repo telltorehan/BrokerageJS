@@ -25,12 +25,18 @@ export class ReferralWizard {
     return this.page.getByText('Return to dashboard', { exact: true });
   }
 
+  private get nextButton(): Locator {
+    return this.page.getByText('Next', { exact: true });
+  }
+
   async waitForLoaded(): Promise<void> {
-    await this.page.waitForURL(/\/forms\/2/);
+    // the wizard now opens on a Disclaimer step before the form proper, so
+    // wait for its own Next button rather than a specific /forms/N URL
+    await this.nextButton.waitFor({ state: 'visible' });
   }
 
   private async next(): Promise<void> {
-    await this.page.getByText('Next', { exact: true }).click();
+    await this.nextButton.click();
   }
 
   async completeIntro(): Promise<void> {
