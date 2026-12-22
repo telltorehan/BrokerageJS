@@ -10,16 +10,22 @@ import { Locator, Page } from '@playwright/test';
 export class WizardNavigation {
   constructor(private readonly page: Page) {}
 
+  // the final data-entry step of a wizard labels its advance button
+  // "Continue to summary" instead of "Next" - both buttons are actually
+  // present in the DOM on every step (confirmed from a real strict-mode
+  // violation), only one ever visible, so this has to filter by
+  // visibility rather than just matching either button's text
+  private get advanceButton(): Locator {
+    return this.page.locator('a.next:visible, a.to_summary:visible').first();
+  }
+
+  /** Waits for whatever step the wizard currently opens on to be ready to advance. */
+  async waitForReady(): Promise<void> {
+    await this.advanceButton.waitFor({ state: 'visible' });
+  }
+
   async next(): Promise<void> {
-    // the final data-entry step of a wizard labels its advance button
-    // "Continue to summary" instead of "Next" - the hand-written wizards
-    // never call next() on that specific step, so this never mattered
-    // before. both buttons are actually present in the DOM on every
-    // step (confirmed from a real strict-mode violation), only one
-    // ever visible, so this has to filter by visibility rather than
-    // just matching either button's text
-    const advance = this.page.locator('a.next:visible, a.to_summary:visible').first();
-    await advance.click();
+    await this.advanceButton.click();
 
     const dialog = this.page.getByRole('dialog').filter({ hasText: 'Problem' });
     // the dialog usually never appears - that's the success case on
